@@ -1,4 +1,4 @@
-const CACHE = 'bruno-lab-v1.1-antiheal';
+const CACHE = 'bruno-lab-v1.2-situational';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

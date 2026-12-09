@@ -2779,16 +2779,20 @@ function analyze(sell=false){
  const poke=sumKey(en,'poke'), anti=en.filter(x=>x.antiBasic).length, dash=en.filter(x=>x.antiDash).length;
  const combo=en.some(x=>x.setup>=3)&&en.some(x=>x.dive>=2.5)?1:0;
  const risk=dive+combo;
- const scores={haas:30,berserk:34,gun:28+cap(armor,9),roar:22+cap(armor*2.0,20),wind:22+cap(poke*.4,4),dragon:19+cap(risk*.6,5)+setup,despair:23+Math.max(0,4-tanks*2),sea:urgentHeal?27+cap(heal*1.6,16):0,nature:8+cap(phys*3.4+risk*.65,33),rose:9+cap(mag*3.5+risk*.5,32),athena:5+cap(mag*4.3+risk*.45,37),radiant:5+cap(en.filter(x=>has(x.name,'Chang\'e|Gord|Kimmy|Valir|Zhask|Cyclops|Harith|Lylia')).length*13+mag,35),immortal:12+cap(risk*1.6+tru*1.4,23),winter:7+cap(risk*1.5+tru*1.8+sup*2,27),demon:12+cap(tanks*6,23),antique:5+cap(en.filter(x=>has(x.name,'Saber|Hayabusa|Lancelot|Fanny|Nolan|Ling|Paquito|Benedetta|Helcurt')).length*10+phys,33)};
+ const physicalDivers=en.filter(x=>has(x.name,'Saber|Hayabusa|Ling|Fanny|Natalia|Helcurt|Nolan|Lancelot|Aldous|Paquito|Benedetta|Zilong|Freya|Roger|Alucard|Dyrroth|Yin'));
+ const physicalCarries=en.filter(x=>has(x.name,'Bruno|Moskov|Miya|Layla|Irithel|Melissa|Hanabi|Claude|Beatrix|Brody|Clint|Granger|Wanwan|Popol and Kupa|Yi Sun-shin'));
+ const lethalPhysical=en.some(x=>has(x.name,'Saber|Hayabusa|Ling|Fanny|Nolan|Natalia|Helcurt|Aldous'));
+ const urgentWON=lethalPhysical||(physicalDivers.length>=2)||(physicalDivers.length>=1&&physicalCarries.length>=1&&phys>=4.5&&peel<2)||(physicalCarries.length>=2&&phys>=4.5);
+ const scores={haas:30,berserk:34,gun:28+cap(armor,9),roar:22+cap(armor*2.0,20),wind:22+cap(poke*.4,4),dragon:19+cap(risk*.6,5)+setup,despair:23+Math.max(0,4-tanks*2),sea:urgentHeal?27+cap(heal*1.6,16):0,nature:urgentWON?19+cap(phys*1.8+physicalDivers.length*3+physicalCarries.length*1.5-peel*2,20):0,rose:9+cap(mag*3.5+risk*.5,32),athena:5+cap(mag*4.3+risk*.45,37),radiant:5+cap(en.filter(x=>has(x.name,'Chang\'e|Gord|Kimmy|Valir|Zhask|Cyclops|Harith|Lylia')).length*13+mag,35),immortal:12+cap(risk*1.6+tru*1.4,23),winter:7+cap(risk*1.5+tru*1.8+sup*2,27),demon:12+cap(tanks*6,23),antique:5+cap(en.filter(x=>has(x.name,'Saber|Hayabusa|Lancelot|Fanny|Nolan|Ling|Paquito|Benedetta|Helcurt')).length*10+phys,33)};
  const boots=cc>=2&&mag>=2||cc>=3?'tough':phys>=5&&phys>mag*1.5?'warrior':'swift';
- const candidates=Object.keys(scores).filter(id=>id!=='sea'||urgentHeal), count=sell?6:5; let best=null;
+ const candidates=Object.keys(scores).filter(id=>(id!=='sea'||urgentHeal)&&(id!=='nature'||urgentWON)), count=sell?6:5; let best=null;
  function evaluate(ids){
   const s=new Set(ids);if(!s.has('haas')||!s.has('berserk')||(!s.has('gun')&&!s.has('roar'))||s.has('gun')&&s.has('roar'))return;
   const defense=ids.filter(i=>['nature','rose','athena','radiant','immortal','winter','antique'].includes(i));
   if(s.has('athena')&&s.has('radiant'))return;
   let value=ids.reduce((v,i)=>v+scores[i],0);
   if(urgentHeal&&!s.has('sea'))value-=cap(heal*1.5,15);
-  if(phys<2&&s.has('nature'))value-=18;
+  if(s.has('nature'))value-=Math.max(0,mag-phys)*1.5+tru*.75+peel*1.5;
   if(mag<2&&(s.has('athena')||s.has('radiant')||s.has('rose')))value-=15;
   value-=Math.max(0,defense.length-1)*Math.max(2,12-risk*.75);
   if(s.has('wind')&&s.has('dragon'))value-=5;
@@ -2811,7 +2815,7 @@ function analyze(sell=false){
  return {order,spell,talents,boots,heal,urgentHeal,armor,risk,phys,mag,tru,cc,sup,peel,setup,tanks,anti,dash,en,al,scores};
 }
 let sellBoots=false;
-const reason={haas:'Crit + lifesteal',berserk:'Damage critical',gun:'Penetrasi + jangkauan',roar:'Lawan armor tinggi',wind:'Rotasi + critical',dragon:'Crit + mobilitas ulti',despair:'Physical attack besar',sea:'Tekan heal / shield',nature:'Aktif kebal damage fisik',rose:'Shield magic situasional',athena:'Tahan burst magic',radiant:'Tahan magic berulang',immortal:'Kesempatan hidup kembali',winter:'Stasis untuk hindari burst',demon:'Damage HP saat ini',antique:'Tahan skill fisik',swift:'Attack speed',tough:'Magic defense + reduksi CC',warrior:'Physical defense'};
+const reason={haas:'Crit + lifesteal',berserk:'Damage critical',gun:'Penetrasi + jangkauan',roar:'Lawan armor tinggi',wind:'Rotasi + critical',dragon:'Crit + mobilitas ulti',despair:'Physical attack besar',sea:'Tekan heal / shield',nature:'Antisipasi ancaman fisik tinggi',rose:'Shield magic situasional',athena:'Tahan burst magic',radiant:'Tahan magic berulang',immortal:'Kesempatan hidup kembali',winter:'Stasis untuk hindari burst',demon:'Damage HP saat ini',antique:'Tahan skill fisik',swift:'Attack speed',tough:'Magic defense + reduksi CC',warrior:'Physical defense'};
 function build(shouldScroll=false){
  const a=analyze(sellBoots),normal=analyze(false);
  const chips=[a.urgentHeal?'Antiheal urgent':'',a.tanks>=2?'Armor / HP tebal':'',a.risk>=5?'Anti-dive':'',a.anti?'Waspada anti-basic':'',a.peel>=1.5?'Peel tim':''].filter(Boolean);
